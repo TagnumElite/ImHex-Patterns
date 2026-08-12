@@ -2,18 +2,13 @@
 */
 #pragma author TagnumElite
 #pragma description A template for reading Kenshi game files such as gamedata.base, *.mod
+#pragma pattern_limit 1500000
 
-// Still a WIP
 
 import std.io;
 import std.string;
 
 using SizedString = std::string::SizedString<u32>;
-
-enum ItemLoadFlags : u32 {
-    MODIFIED,
-    RENAMED
-};
 
 enum ItemType: s32 {
     BUILDING,
@@ -54,83 +49,83 @@ enum ItemType: s32 {
     GAMESTATE_BUILDING,
     GAMESTATE_CHARACTER,
     GAMESTATE_FACTION,
-    GAMESTATE_TOWN_INSTANCE_LIST = 38,
-    STATE = 39,
-    SAVED_STATE = 40,
-    INVENTORY_STATE = 41,
-    INVENTORY_ITEM_STATE = 42,
-    REPEATABLE_BUILDING_PART_SLOT = 43,
-    MATERIAL_SPEC = 44,
-    MATERIAL_SPECS_COLLECTION = 45,
-    CONTAINER = 46,
-    MATERIAL_SPECS_CLOTHING = 47,
-    GAMESTATE_BUILDING_INTERIOR = 48,
-    VENDOR_LIST = 49,
-    MATERIAL_SPECS_WEAPON = 50,
-    WEAPON_MANUFACTURER = 51,
-    SQUAD_TEMPLATE = 52,
-    ROAD = 53,
-    LOCATION_NODE = 54,
-    COLOR_DATA = 55,
-    CAMERA = 56,
-    MEDICAL_STATE = 57,
-    MEDICAL_PART_STATE = 58,
-    FOLIAGE_LAYER = 59,
-    FOLIAGE_MESH = 60,
-    GRASS = 61,
-    BUILDING_FUNCTIONALITY = 62,
-    DAY_SCHEDULE = 63,
-    NEW_GAME_STARTOFF = 64,
-    GAMESTATE_CRAFTING = 65,
-    CHARACTER_APPEARANCE = 66,
-    GAMESTATE_AI = 67,
-    WILDLIFE_BIRDS = 68,
-    MAP_FEATURES = 69,
-    DIPLOMATIC_ASSAULTS = 70,
-    SINGLE_DIPLOMATIC_ASSAULT = 71,
-    AI_PACKAGE = 72,
-    DIALOGUE_PACKAGE = 73,
-    GUN_DATA = 74,
-    HUMAN_CHARACTER = 75,
-    ANIMAL_CHARACTER = 76,
-    UNIQUE_SQUAD_TEMPLATE = 77,
-    FACTION_TEMPLATE = 78,
-    AI_SCHEDULE = 79,
-    WEATHER = 80,
-    SEASON = 81,
-    EFFECT = 82,
-    ITEM_PLACEMENT_GROUP = 83,
-    WORD_SWAPS = 84,
-    NEST = 85,
-    NEST_ITEM = 86,
-    CHARACTER_PHYSICS_ATTACHMENT = 87,
-    LIGHT = 88,
-    HEAD = 89,
-    BLUEPRINT = 90,
-    SHOP_TRADER_CLASS = 91,
-    FOLIAGE_BUILDING = 92,
-    FACTION_CAMPAIGN = 93,
-    GAMESTATE_TOWN = 94,
-    BIOME_GROUP = 95,
-    EFFECT_FOG_VOLUME = 96,
-    FARM_DATA = 97,
-    FARM_PART = 98,
-    ENVIRONMENT_RESOURCES = 99,
-    RACE_GROUP = 100,
-    ARTIFACTS = 101,
-    MAP_ITEM = 102,
-    BUILDINGS_SWAP = 103,
-    ITEMS_CULTURE = 104,
-    ANIMATION_EVENT = 105,
-    TUTORIAL = 106,
-    CROSSBOW = 107,
-    TERRAIN_DECALS = 108,
-    AMBIENT_SOUND = 109,
-    WORLD_EVENT_STATE = 110,
-    LIMB_REPLACEMENT = 111,
-    ANIMATION_FILE = 112,
-    ____XXX___ = 113,
-    OBJECT_TYPE_MAX = 114
+    GAMESTATE_TOWN_INSTANCE_LIST,
+    STATE,
+    SAVED_STATE,
+    INVENTORY_STATE,
+    INVENTORY_ITEM_STATE,
+    REPEATABLE_BUILDING_PART_SLOT,
+    MATERIAL_SPEC,
+    MATERIAL_SPECS_COLLECTION,
+    CONTAINER,
+    MATERIAL_SPECS_CLOTHING,
+    GAMESTATE_BUILDING_INTERIOR,
+    VENDOR_LIST,
+    MATERIAL_SPECS_WEAPON,
+    WEAPON_MANUFACTURER,
+    SQUAD_TEMPLATE,
+    ROAD,
+    LOCATION_NODE,
+    COLOR_DATA,
+    CAMERA,
+    MEDICAL_STATE,
+    MEDICAL_PART_STATE,
+    FOLIAGE_LAYER,
+    FOLIAGE_MESH,
+    GRASS,
+    BUILDING_FUNCTIONALITY,
+    DAY_SCHEDULE,
+    NEW_GAME_STARTOFF,
+    GAMESTATE_CRAFTING,
+    CHARACTER_APPEARANCE,
+    GAMESTATE_AI,
+    WILDLIFE_BIRDS,
+    MAP_FEATURES,
+    DIPLOMATIC_ASSAULTS,
+    SINGLE_DIPLOMATIC_ASSAULT,
+    AI_PACKAGE,
+    DIALOGUE_PACKAGE,
+    GUN_DATA,
+    HUMAN_CHARACTER,
+    ANIMAL_CHARACTER,
+    UNIQUE_SQUAD_TEMPLATE,
+    FACTION_TEMPLATE,
+    AI_SCHEDULE,
+    WEATHER,
+    SEASON,
+    EFFECT,
+    ITEM_PLACEMENT_GROUP,
+    WORD_SWAPS,
+    NEST,
+    NEST_ITEM,
+    CHARACTER_PHYSICS_ATTACHMENT,
+    LIGHT,
+    HEAD,
+    BLUEPRINT,
+    SHOP_TRADER_CLASS,
+    FOLIAGE_BUILDING,
+    FACTION_CAMPAIGN,
+    GAMESTATE_TOWN,
+    BIOME_GROUP,
+    EFFECT_FOG_VOLUME,
+    FARM_DATA,
+    FARM_PART,
+    ENVIRONMENT_RESOURCES,
+    RACE_GROUP,
+    ARTIFACTS,
+    MAP_ITEM,
+    BUILDINGS_SWAP,
+    ITEMS_CULTURE,
+    ANIMATION_EVENT,
+    TUTORIAL,
+    CROSSBOW,
+    TERRAIN_DECALS,
+    AMBIENT_SOUND,
+    WORLD_EVENT_STATE,
+    LIMB_REPLACEMENT,
+    ANIMATION_FILE,
+    ____XXX___,
+    OBJECT_TYPE_MAX
 };
 
 struct MergeEntry {
@@ -145,9 +140,11 @@ struct DeleteRequest {
     SizedString csv;
 };
 
-struct Vector3 {
-  float x, y, z;
+struct Vector3<U> {
+  U x, y, z;
 };
+
+using Vector3F = Vector3<float>;
 
 struct Quaternion {
   float x, y, z, w;
@@ -204,40 +201,42 @@ struct Reference {
     Test test[count];
 };
 
+struct Instance {
+    SizedString name;
+    SizedString target;
+    Vector3F position;
+    Quaternion rotation;
+    s32 stateCount;
+    SizedString stateName[stateCount];
+};
+
 struct Record {
-    std::print("A: {}", $);
     if (header.file_version >= 3) {
-        $ += 0x04;
+        u32 unknownInt1;
     }
     
-    std::print("B: {}", $);
     ItemType item_type;
-    std::print("C: {}", $);
     s32 item_id;
-    std::print("D: {}", $);
     SizedString item_name;
-    std::print("E: {}", $);
     
     if (header.file_version >= 7) {
         SizedString identifier;
     } else {
-        //SizedString identifier = ""; TODO
         std::error("Not Implemented");
     }
-    std::print("F: {}", $);
     
     if (header.file_version >= 15) {
         u32 flags;
     } else {
         std::error("Not Implemented");
     }
-    std::print("G: {}", $);
+    
     Dictionary<bool> bools;
     Dictionary<float> floats;
     Dictionary<u32> ints;
     
     if (header.file_version > 8) {
-        Dictionary<Vector3> vectors;
+        Dictionary<Vector3F> vectors;
         Dictionary<Quaternion> quaternions;
     }
     
@@ -246,7 +245,8 @@ struct Record {
     
     s32 reference_count;
     Reference references[reference_count];
-    $ += 0x04; //. Whats mising here?
+    u32 instanceCount;
+    Instance instances[instanceCount];
 };
 
 Header header @ 0x00;
